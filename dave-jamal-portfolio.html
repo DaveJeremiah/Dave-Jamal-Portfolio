@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dave Jamal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#0E0D0B;
+  --bg2:#141310;
+  --bg3:#1C1A16;
+  --bg4:#242018;
+  --surface:#2A2620;
+  --surface2:#332E26;
+  --border:rgba(255,255,255,0.07);
+  --border2:rgba(255,255,255,0.12);
+  --ink:#F0EBE0;
+  --ink2:#A89E8E;
+  --ink3:#6B6257;
+  --gold:#C49A3C;
+  --gold2:#EDD98A;
+  --rust:#C4623C;
+  --sage:#5A8A6E;
+  --r:8px;
+}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--ink);font-family:'DM Sans',sans-serif;font-weight:300;min-height:100vh;overflow-x:hidden;}
+
+#cur{position:fixed;width:8px;height:8px;background:var(--gold);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:transform .15s,background .2s;}
+#cur-ring{position:fixed;width:30px;height:30px;border:1px solid var(--gold);border-radius:50%;pointer-events:none;z-index:9998;opacity:.35;transform:translate(-50%,-50%);transition:width .3s,height .3s,opacity .3s;}
+
+nav{position:fixed;top:0;left:0;right:0;z-index:200;height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 3rem;border-bottom:1px solid transparent;transition:all .3s;}
+nav.scrolled{background:rgba(14,13,11,.93);backdrop-filter:blur(16px);border-color:var(--border);}
+.nav-logo{font-family:'Cormorant Garamond',serif;font-size:1.1rem;font-weight:400;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);text-decoration:none;cursor:pointer;background:none;border:none;}
+.nav-links{display:flex;gap:0;list-style:none;}
+.nav-links li button{background:none;border:none;font-family:'DM Sans',sans-serif;font-size:.68rem;font-weight:300;letter-spacing:.18em;text-transform:uppercase;color:var(--ink3);padding:.5rem 1rem;cursor:pointer;transition:color .3s;position:relative;}
+.nav-links li button.active{color:var(--gold);}
+.nav-links li button::after{content:'';position:absolute;bottom:0;left:1rem;right:1rem;height:1px;background:var(--gold);transform:scaleX(0);transition:transform .3s;}
+.nav-links li button.active::after{transform:scaleX(1);}
+.nav-links li button:hover{color:var(--ink);}
+
+.page{display:none;min-height:100vh;padding-top:64px;}
+.page.active{display:block;}
+
+.hero{min-height:100vh;display:grid;grid-template-columns:1fr 1fr;position:relative;overflow:hidden;}
+.hero-left{display:flex;flex-direction:column;justify-content:flex-end;padding:8rem 3rem 6rem;position:relative;z-index:2;}
+.hero-eyebrow{font-size:.68rem;letter-spacing:.28em;text-transform:uppercase;color:var(--gold);margin-bottom:2rem;display:flex;align-items:center;gap:1rem;}
+.hero-eyebrow::before{content:'';display:block;width:2rem;height:1px;background:var(--gold);}
+.hero-name{font-family:'Cormorant Garamond',serif;font-size:clamp(4rem,8vw,7rem);font-weight:300;line-height:.93;margin-bottom:2.5rem;}
+.hero-name em{font-style:italic;color:var(--rust);}
+.hero-tagline{font-family:'Cormorant Garamond',serif;font-size:1.05rem;font-style:italic;font-weight:300;color:var(--ink2);line-height:1.75;max-width:36ch;border-left:2px solid var(--gold);padding-left:1.5rem;}
+.hero-right{position:relative;overflow:hidden;}
+.hero-orb-wrap{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;}
+.hero-orb-main{width:55%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 40% 40%,rgba(196,154,60,.18),rgba(196,98,60,.08),transparent 70%);animation:breathe 9s ease-in-out infinite;}
+@keyframes breathe{0%,100%{transform:scale(1);}50%{transform:scale(1.08);}}
+.orb{position:absolute;border-radius:50%;pointer-events:none;}
+.orb-a{width:160px;height:160px;background:radial-gradient(circle,rgba(196,154,60,.12),transparent);top:18%;left:18%;animation:fl 22s linear infinite;}
+.orb-b{width:90px;height:90px;background:radial-gradient(circle,rgba(196,98,60,.14),transparent);top:58%;left:62%;animation:fl 15s linear infinite;animation-delay:-6s;}
+.orb-c{width:55px;height:55px;background:radial-gradient(circle,rgba(90,138,110,.16),transparent);top:28%;left:68%;animation:fl 19s linear infinite;animation-delay:-3s;}
+@keyframes fl{0%{transform:translate(0,0);}25%{transform:translate(18px,-28px);}50%{transform:translate(-8px,-48px);}75%{transform:translate(-28px,-16px);}100%{transform:translate(0,0);}}
+.grid-lines{position:absolute;inset:0;opacity:.04;}
+.hero-scroll{position:absolute;bottom:3rem;left:3rem;display:flex;align-items:center;gap:.75rem;font-size:.65rem;letter-spacing:.22em;text-transform:uppercase;color:var(--ink3);}
+.hero-scroll span{width:2.5rem;height:1px;background:var(--ink3);}
+
+.sec{padding:6rem 3rem;}
+.sec-label{font-size:.65rem;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);margin-bottom:3.5rem;display:flex;align-items:center;gap:1rem;}
+.sec-label::after{content:'';flex:1;height:1px;background:var(--border);max-width:5rem;}
+.sec-heading{font-family:'Cormorant Garamond',serif;font-size:clamp(2rem,4vw,3rem);font-weight:300;line-height:1.15;color:var(--ink);margin-bottom:1rem;}
+.sec-heading em{font-style:italic;color:var(--rust);}
+
+.about-wrap{display:grid;grid-template-columns:1fr 2fr;gap:5rem;align-items:start;}
+.about-sticky{position:sticky;top:5rem;}
+.about-body p{font-size:.98rem;line-height:1.9;color:var(--ink2);margin-bottom:1.4rem;max-width:62ch;}
+.about-body p strong{color:var(--ink);font-weight:500;}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:2rem;margin-top:3rem;padding-top:3rem;border-top:1px solid var(--border);}
+.stat-n{font-family:'Cormorant Garamond',serif;font-size:2.8rem;font-weight:300;color:var(--gold2);line-height:1;margin-bottom:.4rem;}
+.stat-l{font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3);}
+
+.skills-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);}
+.sk-card{background:var(--bg2);padding:2rem;transition:background .35s;position:relative;overflow:hidden;}
+.sk-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--gold),var(--rust));transform:scaleX(0);transform-origin:left;transition:transform .4s;}
+.sk-card:hover{background:var(--bg3);}
+.sk-card:hover::after{transform:scaleX(1);}
+.sk-n{font-family:'Cormorant Garamond',serif;font-size:.8rem;font-style:italic;color:var(--ink3);margin-bottom:1.2rem;}
+.sk-title{font-family:'Cormorant Garamond',serif;font-size:1.35rem;color:var(--ink);margin-bottom:.8rem;}
+.sk-desc{font-size:.82rem;line-height:1.72;color:var(--ink2);}
+.sk-tags{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:1rem;}
+.sk-tag{font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);border:1px solid var(--border2);padding:.2rem .55rem;border-radius:2px;}
+
+.poetry-strip{background:var(--rust);padding:6rem 3rem;text-align:center;position:relative;overflow:hidden;}
+.poetry-strip::before{content:'"';position:absolute;font-family:'Cormorant Garamond',serif;font-size:35rem;color:rgba(0,0,0,.08);line-height:1;top:-4rem;left:1rem;pointer-events:none;}
+.poetry-strip blockquote{font-family:'Cormorant Garamond',serif;font-size:clamp(1.4rem,2.5vw,2.2rem);font-style:italic;font-weight:300;line-height:1.75;max-width:42ch;margin:0 auto 1.5rem;position:relative;z-index:1;color:#F0EBE0;}
+.poetry-strip cite{font-size:.65rem;letter-spacing:.25em;text-transform:uppercase;color:rgba(240,235,224,.45);}
+
+.proj-list{display:flex;flex-direction:column;}
+.proj-item{display:grid;grid-template-columns:3rem 1fr auto;align-items:center;gap:2rem;padding:1.75rem 0;border-bottom:1px solid var(--border);transition:all .3s;position:relative;}
+.proj-item:first-child{border-top:1px solid var(--border);}
+.proj-n{font-family:'Cormorant Garamond',serif;font-size:.8rem;font-style:italic;color:var(--ink3);}
+.proj-name{font-family:'Cormorant Garamond',serif;font-size:1.7rem;font-weight:300;color:var(--ink);line-height:1.1;margin-bottom:.3rem;transition:color .3s;}
+.proj-item:hover .proj-name{color:var(--gold2);}
+.proj-sub{font-size:.75rem;color:var(--ink3);}
+.proj-badge{font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;color:var(--gold2);border:1px solid rgba(196,154,60,.25);padding:.28rem .7rem;border-radius:2px;white-space:nowrap;}
+
+.contact-wrap{display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:start;}
+.contact-form{display:flex;flex-direction:column;gap:1.1rem;}
+.form-field{display:flex;flex-direction:column;gap:.4rem;}
+.form-field label{font-size:.65rem;letter-spacing:.2em;text-transform:uppercase;color:var(--ink3);}
+.form-field input,.form-field textarea,.form-field select{background:transparent;border:none;border-bottom:1px solid var(--border);padding:.7rem 0;font-family:'DM Sans',sans-serif;font-size:.92rem;font-weight:300;color:var(--ink);outline:none;transition:border-color .3s;-webkit-appearance:none;appearance:none;}
+.form-field input:focus,.form-field textarea:focus,.form-field select:focus{border-color:var(--gold);}
+.form-field textarea{resize:none;height:90px;}
+.form-field select option{background:var(--bg3);}
+.submit-btn{margin-top:.75rem;background:var(--gold);color:var(--bg);border:none;padding:.9rem 2.2rem;font-family:'DM Sans',sans-serif;font-size:.7rem;font-weight:500;letter-spacing:.2em;text-transform:uppercase;cursor:pointer;align-self:flex-start;border-radius:3px;transition:all .25s;}
+.submit-btn:hover{background:var(--gold2);transform:translateY(-2px);}
+.form-success{display:none;font-size:.82rem;color:var(--sage);padding-top:.5rem;}
+
+.work-page-inner{max-width:1200px;margin:0 auto;}
+.add-work-btn{display:flex;align-items:center;gap:.75rem;background:none;border:1px solid var(--border2);color:var(--ink2);padding:.7rem 1.4rem;font-family:'DM Sans',sans-serif;font-size:.7rem;font-weight:300;letter-spacing:.18em;text-transform:uppercase;border-radius:4px;cursor:pointer;margin-bottom:3rem;transition:all .3s;}
+.add-work-btn:hover{border-color:var(--gold);color:var(--gold);}
+.add-work-btn::before{content:'+';font-size:1.1rem;font-weight:300;line-height:1;}
+
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1.5rem;}
+.work-card{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;transition:transform .3s,border-color .3s;}
+.work-card:hover{transform:translateY(-4px);border-color:var(--border2);}
+.card-preview{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:var(--surface);}
+.card-preview-placeholder{width:100%;aspect-ratio:4/3;background:var(--surface);display:flex;align-items:center;justify-content:center;color:var(--ink3);font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;flex-direction:column;gap:.5rem;}
+.card-body{padding:1.25rem;}
+.card-title{font-family:'Cormorant Garamond',serif;font-size:1.2rem;font-weight:400;color:var(--ink);margin-bottom:.4rem;}
+.card-desc{font-size:.8rem;line-height:1.65;color:var(--ink2);}
+.card-meta{display:flex;justify-content:space-between;align-items:center;margin-top:1rem;padding-top:.75rem;border-top:1px solid var(--border);}
+.card-date{font-size:.65rem;letter-spacing:.1em;color:var(--ink3);}
+.card-del{background:none;border:none;color:var(--ink3);font-size:.65rem;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;padding:.25rem .5rem;border-radius:3px;transition:all .2s;}
+.card-del:hover{color:var(--rust);background:rgba(196,98,60,.08);}
+.empty-state{grid-column:1/-1;text-align:center;padding:5rem 2rem;color:var(--ink3);}
+.empty-state p{font-family:'Cormorant Garamond',serif;font-size:1.3rem;font-style:italic;margin-bottom:.75rem;color:var(--ink2);}
+.empty-state span{font-size:.75rem;letter-spacing:.08em;}
+
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:500;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s;backdrop-filter:blur(6px);}
+.modal-overlay.open{opacity:1;pointer-events:all;}
+.modal{background:var(--bg3);border:1px solid var(--border2);border-radius:12px;padding:2.5rem;width:min(520px,90vw);position:relative;transform:translateY(20px);transition:transform .3s;max-height:90vh;overflow-y:auto;}
+.modal-overlay.open .modal{transform:translateY(0);}
+.modal-title{font-family:'Cormorant Garamond',serif;font-size:1.6rem;font-weight:300;color:var(--ink);margin-bottom:1.75rem;}
+.modal-close{position:absolute;top:1.25rem;right:1.25rem;background:none;border:none;color:var(--ink3);font-size:1.2rem;cursor:pointer;line-height:1;transition:color .2s;}
+.modal-close:hover{color:var(--ink);}
+.m-field{display:flex;flex-direction:column;gap:.4rem;margin-bottom:1.25rem;}
+.m-field label{font-size:.65rem;letter-spacing:.2em;text-transform:uppercase;color:var(--ink3);}
+.m-field input,.m-field textarea{background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:.75rem 1rem;font-family:'DM Sans',sans-serif;font-size:.9rem;font-weight:300;color:var(--ink);outline:none;transition:border-color .3s;}
+.m-field input:focus,.m-field textarea:focus{border-color:var(--gold);}
+.m-field textarea{resize:vertical;min-height:80px;}
+.m-field input[type=file]{padding:.6rem .8rem;color:var(--ink2);font-size:.8rem;}
+.preview-thumb{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:6px;margin-top:.5rem;display:none;}
+.modal-actions{display:flex;gap:1rem;margin-top:1.75rem;}
+.btn-primary{background:var(--gold);color:var(--bg);border:none;padding:.75rem 1.75rem;font-family:'DM Sans',sans-serif;font-size:.72rem;font-weight:500;letter-spacing:.15em;text-transform:uppercase;border-radius:4px;cursor:pointer;transition:all .25s;}
+.btn-primary:hover{background:var(--gold2);}
+.btn-ghost{background:none;border:1px solid var(--border2);color:var(--ink2);padding:.75rem 1.5rem;font-family:'DM Sans',sans-serif;font-size:.72rem;font-weight:300;letter-spacing:.15em;text-transform:uppercase;border-radius:4px;cursor:pointer;transition:all .25s;}
+.btn-ghost:hover{border-color:var(--ink2);color:var(--ink);}
+
+footer{background:var(--bg2);border-top:1px solid var(--border);padding:2.5rem 3rem;display:flex;justify-content:space-between;align-items:center;}
+.footer-logo{font-family:'Cormorant Garamond',serif;font-size:1rem;font-style:italic;color:var(--ink3);}
+.footer-copy{font-size:.65rem;letter-spacing:.1em;color:var(--ink3);opacity:.5;}
+
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .75s ease,transform .75s ease;}
+.reveal.visible{opacity:1;transform:translateY(0);}
+.d1{transition-delay:.1s;}.d2{transition-delay:.2s;}.d3{transition-delay:.3s;}.d4{transition-delay:.4s;}
+
+@media(max-width:960px){
+  nav{padding:0 1.5rem;}
+  .hero{grid-template-columns:1fr;}
+  .hero-right{display:none;}
+  .hero-left{padding:7rem 1.5rem 5rem;}
+  .sec{padding:4rem 1.5rem;}
+  .about-wrap{grid-template-columns:1fr;gap:2.5rem;}
+  .about-sticky{position:static;}
+  .skills-grid{grid-template-columns:1fr 1fr;}
+  .contact-wrap{grid-template-columns:1fr;gap:2.5rem;}
+  footer{flex-direction:column;gap:.75rem;text-align:center;}
+}
+@media(max-width:600px){
+  .skills-grid{grid-template-columns:1fr;}
+  .stats{grid-template-columns:1fr 1fr;}
+  .proj-item{grid-template-columns:2rem 1fr;}
+  .proj-badge{display:none;}
+  .nav-links li button{padding:.5rem .55rem;font-size:.58rem;}
+}
+</style>
+</head>
+<body>
+
+<div id="cur"></div>
+<div id="cur-ring"></div>
+
+<nav id="nav">
+  <button class="nav-logo" onclick="showPage('home')">DJ</button>
+  <ul class="nav-links">
+    <li><button onclick="showPage('home')" class="active" id="nav-home">Home</button></li>
+    <li><button onclick="showPage('photography')" id="nav-photography">The Lens</button></li>
+    <li><button onclick="showPage('writing')" id="nav-writing">Writing</button></li>
+    <li><button onclick="showPage('design')" id="nav-design">Design</button></li>
+    <li><button onclick="showPage('projects')" id="nav-projects">Projects</button></li>
+    <li><button onclick="showPage('teaching')" id="nav-teaching">Teaching</button></li>
+  </ul>
+</nav>
+
+<!-- HOME -->
+<div class="page active" id="page-home">
+  <section class="hero">
+    <div class="hero-left">
+      <div class="hero-eyebrow">Educator · Builder · Creative</div>
+      <h1 class="hero-name">Dave<br><em>Jamal</em></h1>
+      <p class="hero-tagline">I am but a creature built with eyes that dine with nature</p>
+    </div>
+    <div class="hero-right" aria-hidden="true">
+      <div class="hero-orb-wrap"><div class="hero-orb-main"></div></div>
+      <div class="orb orb-a"></div>
+      <div class="orb orb-b"></div>
+      <div class="orb orb-c"></div>
+      <svg class="grid-lines" viewBox="0 0 600 700" xmlns="http://www.w3.org/2000/svg">
+        <line x1="0" y1="100" x2="600" y2="100" stroke="#fff" stroke-width=".5"/>
+        <line x1="0" y1="250" x2="600" y2="250" stroke="#fff" stroke-width=".5"/>
+        <line x1="0" y1="400" x2="600" y2="400" stroke="#fff" stroke-width=".5"/>
+        <line x1="0" y1="550" x2="600" y2="550" stroke="#fff" stroke-width=".5"/>
+        <line x1="150" y1="0" x2="150" y2="700" stroke="#fff" stroke-width=".5"/>
+        <line x1="300" y1="0" x2="300" y2="700" stroke="#fff" stroke-width=".5"/>
+        <line x1="450" y1="0" x2="450" y2="700" stroke="#fff" stroke-width=".5"/>
+      </svg>
+    </div>
+    <div class="hero-scroll"><span></span>Scroll</div>
+  </section>
+
+  <section class="sec" style="background:var(--bg2);" id="about">
+    <div class="about-wrap">
+      <div class="about-sticky">
+        <div class="sec-label">Story</div>
+        <h2 class="sec-heading">A mind that<br>builds<br><em>castles</em></h2>
+      </div>
+      <div class="about-body">
+        <p class="reveal">Dave Jamal is an educator, builder, and creative consultant with roots across East Africa — from the classrooms of Khartoum to the corridors of Mogadishu. He carries the kind of worldview that only comes from living, teaching, and thinking in places most people only read about.</p>
+        <p class="reveal d1">His mind works on multiple frequencies at once — <strong>part architect, part poet, part strategist</strong>. He builds apps, crafts words, designs systems, and sees opportunities where others see noise.</p>
+        <p class="reveal d2">At his core, Dave is someone who is always constructing something — a lesson plan, a product, a poem, a future. His greatest skill is helping others see what's possible.</p>
+        <div class="stats reveal d3">
+          <div><div class="stat-n">2+</div><div class="stat-l">Countries taught in</div></div>
+          <div><div class="stat-n">3</div><div class="stat-l">Active ventures</div></div>
+          <div><div class="stat-n">8</div><div class="stat-l">Areas of craft</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-label">Craft &amp; Offering</div>
+    <div class="skills-grid">
+      <div class="sk-card reveal"><div class="sk-n">01</div><div class="sk-title">The Educator</div><div class="sk-desc">English teaching across primary through high school in international schools across Africa. Real classrooms, real stakes.</div><div class="sk-tags"><span class="sk-tag">English</span><span class="sk-tag">Curriculum</span><span class="sk-tag">International</span></div></div>
+      <div class="sk-card reveal d1"><div class="sk-n">02</div><div class="sk-title">The Builder</div><div class="sk-desc">App development, product architecture, platform strategy. From concept to deployed code. Currently shipping two products.</div><div class="sk-tags"><span class="sk-tag">Apps</span><span class="sk-tag">Supabase</span><span class="sk-tag">Product</span></div></div>
+      <div class="sk-card reveal d2"><div class="sk-n">03</div><div class="sk-title">The Creative</div><div class="sk-desc">Visual design, branding, creative direction, UI/UX. An eye trained on the beautiful and the intentional.</div><div class="sk-tags"><span class="sk-tag">Visual Design</span><span class="sk-tag">Branding</span><span class="sk-tag">UI/UX</span></div></div>
+      <div class="sk-card reveal d3"><div class="sk-n">04</div><div class="sk-title">The Creative Writer</div><div class="sk-desc">Content strategy, copywriting, and poetry. Words as tools and words as art.</div><div class="sk-tags"><span class="sk-tag">Copywriting</span><span class="sk-tag">Strategy</span><span class="sk-tag">Poetry</span></div></div>
+      <div class="sk-card reveal"><div class="sk-n">05</div><div class="sk-title">The Consultant</div><div class="sk-desc">Creative consulting for individuals, brands and platforms. Thinks in systems but speaks in stories.</div><div class="sk-tags"><span class="sk-tag">Consulting</span><span class="sk-tag">Ideas</span><span class="sk-tag">Culture</span></div></div>
+      <div class="sk-card reveal d1"><div class="sk-n">06</div><div class="sk-title">The Coach</div><div class="sk-desc">Mentoring and people development. Guiding students, creatives, and professionals through complexity.</div><div class="sk-tags"><span class="sk-tag">Mentoring</span><span class="sk-tag">Development</span></div></div>
+      <div class="sk-card reveal d2"><div class="sk-n">07</div><div class="sk-title">The Lens</div><div class="sk-desc">Photography and visual media. A practitioner of light, composition, and the stories that frames can hold.</div><div class="sk-tags"><span class="sk-tag">Photography</span><span class="sk-tag">Visual Media</span></div></div>
+      <div class="sk-card reveal d3"><div class="sk-n">08</div><div class="sk-title">The Entrepreneur</div><div class="sk-desc">Building ventures that reflect his values — JLM Agency, The Jamore lifestyle brand, and The Campus App.</div><div class="sk-tags"><span class="sk-tag">JLM Agency</span><span class="sk-tag">The Jamore</span><span class="sk-tag">Campus App</span></div></div>
+    </div>
+  </section>
+
+  <div class="poetry-strip">
+    <blockquote class="reveal">"I am but a creature built with eyes that dine with nature"</blockquote>
+    <cite>— Dave Jamal</cite>
+  </div>
+
+  <section class="sec" style="background:var(--bg2);">
+    <div class="sec-label">Portfolio</div>
+    <div class="proj-list">
+      <div class="proj-item reveal"><div class="proj-n">01</div><div><div class="proj-name">Genwealth</div><div class="proj-sub">Personal finance app · AI-powered wealth analysis · Supabase</div></div><span class="proj-badge">In Production</span></div>
+      <div class="proj-item reveal d1"><div class="proj-n">02</div><div><div class="proj-name">The Campus App</div><div class="proj-sub">Digital cultural platform for Ugandan university students</div></div><span class="proj-badge">In Production</span></div>
+      <div class="proj-item reveal d2"><div class="proj-n">03</div><div><div class="proj-name">JLM Creative Agency</div><div class="proj-sub">Creative consulting and brand strategy</div></div><span class="proj-badge">Active</span></div>
+      <div class="proj-item reveal d3"><div class="proj-n">04</div><div><div class="proj-name">The Jamore</div><div class="proj-sub">Lifestyle brand concept · Identity · Culture · Aesthetic</div></div><span class="proj-badge">Brand</span></div>
+    </div>
+  </section>
+
+  <section class="sec" id="contact">
+    <div class="contact-wrap">
+      <div>
+        <div class="sec-label">Let's Connect</div>
+        <h2 class="sec-heading reveal">Have something<br>worth<br><em>building?</em></h2>
+        <p class="reveal d1" style="font-size:.95rem;color:var(--ink2);line-height:1.85;max-width:40ch;margin-top:1rem;">Whether you want to hire Dave as an educator, collaborate on a creative project, or just have a conversation worth having — reach out.</p>
+      </div>
+      <form class="contact-form reveal d2" onsubmit="handleContact(event)">
+        <div class="form-field"><label>Your Name</label><input type="text" placeholder="Full name" required></div>
+        <div class="form-field"><label>Email Address</label><input type="email" placeholder="you@example.com" required></div>
+        <div class="form-field"><label>What brings you here?</label>
+          <select>
+            <option value="">Select one</option>
+            <option>Teaching / Education role</option>
+            <option>Creative consulting</option>
+            <option>App development</option>
+            <option>Photography</option>
+            <option>Mentoring / Coaching</option>
+            <option>Collaboration</option>
+            <option>Just to connect</option>
+          </select>
+        </div>
+        <div class="form-field"><label>Message</label><textarea placeholder="Tell me what's on your mind..."></textarea></div>
+        <button type="submit" class="submit-btn">Send Message →</button>
+        <div class="form-success" id="contact-success">✓ Message received. Dave will be in touch.</div>
+      </form>
+    </div>
+  </section>
+
+  <footer><div class="footer-logo">Dave Jamal</div><div class="footer-copy">Kampala, Uganda · © 2025</div></footer>
+</div>
+
+<!-- PHOTOGRAPHY -->
+<div class="page" id="page-photography">
+  <section class="sec">
+    <div class="work-page-inner">
+      <div class="sec-label">The Lens</div>
+      <h2 class="sec-heading" style="margin-bottom:2.5rem;">Photography &amp; <em>Visual Media</em></h2>
+      <button class="add-work-btn" onclick="openModal('photography')">Add New Work</button>
+      <div class="cards-grid" id="grid-photography"></div>
+    </div>
+  </section>
+  <footer><div class="footer-logo">Dave Jamal</div><div class="footer-copy">Kampala, Uganda · © 2025</div></footer>
+</div>
+
+<!-- WRITING -->
+<div class="page" id="page-writing">
+  <section class="sec">
+    <div class="work-page-inner">
+      <div class="sec-label">Writing &amp; Poetry</div>
+      <h2 class="sec-heading" style="margin-bottom:2.5rem;">Words as <em>Art &amp; Tool</em></h2>
+      <button class="add-work-btn" onclick="openModal('writing')">Add New Work</button>
+      <div class="cards-grid" id="grid-writing"></div>
+    </div>
+  </section>
+  <footer><div class="footer-logo">Dave Jamal</div><div class="footer-copy">Kampala, Uganda · © 2025</div></footer>
+</div>
+
+<!-- DESIGN -->
+<div class="page" id="page-design">
+  <section class="sec">
+    <div class="work-page-inner">
+      <div class="sec-label">Creative Design</div>
+      <h2 class="sec-heading" style="margin-bottom:2.5rem;">Vision &amp; <em>Craft</em></h2>
+      <button class="add-work-btn" onclick="openModal('design')">Add New Work</button>
+      <div class="cards-grid" id="grid-design"></div>
+    </div>
+  </section>
+  <footer><div class="footer-logo">Dave Jamal</div><div class="footer-copy">Kampala, Uganda · © 2025</div></footer>
+</div>
+
+<!-- PROJECTS -->
+<div class="page" id="page-projects">
+  <section class="sec">
+    <div class="work-page-inner">
+      <div class="sec-label">Projects &amp; Apps</div>
+      <h2 class="sec-heading" style="margin-bottom:2.5rem;">Things I've <em>Built</em></h2>
+      <button class="add-work-btn" onclick="openModal('projects')">Add New Work</button>
+      <div class="cards-grid" id="grid-projects"></div>
+    </div>
+  </section>
+  <footer><div class="footer-logo">Dave Jamal</div><div class="footer-copy">Kampala, Uganda · © 2025</div></footer>
+</div>
+
+<!-- TEACHING -->
+<div class="page" id="page-teaching">
+  <section class="sec">
+    <div class="work-page-inner">
+      <div class="sec-label">Teaching Materials</div>
+      <h2 class="sec-heading" style="margin-bottom:2.5rem;">Curriculum &amp; <em>Learning</em></h2>
+      <button class="add-work-btn" onclick="openModal('teaching')">Add New Work</button>
+      <div class="cards-grid" id="grid-teaching"></div>
+    </div>
+  </section>
+  <footer><div class="footer-logo">Dave Jamal</div><div class="footer-copy">Kampala, Uganda · © 2025</div></footer>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal" onclick="closeModalOutside(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-title" id="modal-title">Add New Work</div>
+    <input type="hidden" id="modal-section">
+    <div class="m-field">
+      <label>Title *</label>
+      <input type="text" id="m-title" placeholder="Give it a name">
+    </div>
+    <div class="m-field">
+      <label>Description</label>
+      <textarea id="m-desc" placeholder="Brief description of the work..."></textarea>
+    </div>
+    <div class="m-field">
+      <label>Upload Image <span style="color:var(--ink3);font-size:.6rem;">(jpg, png, gif, webp)</span></label>
+      <input type="file" id="m-file" accept="image/*" onchange="previewFile(this)">
+      <img id="m-preview" class="preview-thumb" alt="Preview">
+    </div>
+    <div class="m-field">
+      <label>External Link <span style="color:var(--ink3);font-size:.6rem;">(optional — for docs, PDFs, live demos)</span></label>
+      <input type="url" id="m-link" placeholder="https://...">
+    </div>
+    <div class="modal-actions">
+      <button class="btn-primary" onclick="saveWork()">Save Work</button>
+      <button class="btn-ghost" onclick="closeModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// CURSOR
+const cur=document.getElementById('cur'),ring=document.getElementById('cur-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px';});
+(function loop(){rx+=(mx-rx)*.11;ry+=(my-ry)*.11;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(loop);})();
+document.addEventListener('mouseover',e=>{if(e.target.closest('a,button,.sk-card,.work-card,.proj-item')){cur.style.transform='translate(-50%,-50%) scale(2.2)';ring.style.opacity='.12';ring.style.width='44px';ring.style.height='44px';}});
+document.addEventListener('mouseout',e=>{if(e.target.closest('a,button,.sk-card,.work-card,.proj-item')){cur.style.transform='translate(-50%,-50%) scale(1)';ring.style.opacity='.35';ring.style.width='30px';ring.style.height='30px';}});
+
+// NAV SCROLL
+window.addEventListener('scroll',()=>document.getElementById('nav').classList.toggle('scrolled',window.scrollY>40));
+
+// PAGE ROUTING
+function showPage(name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-links button').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  const btn=document.getElementById('nav-'+name);
+  if(btn) btn.classList.add('active');
+  window.scrollTo({top:0,behavior:'instant'});
+  setTimeout(initReveal,100);
+  if(name!=='home') renderGrid(name);
+}
+
+// SCROLL REVEAL
+function initReveal(){
+  const obs=new IntersectionObserver(entries=>{
+    entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');obs.unobserve(e.target);}});
+  },{threshold:.1});
+  document.querySelectorAll('.page.active .reveal:not(.visible)').forEach(el=>obs.observe(el));
+}
+setTimeout(initReveal,300);
+
+// STORAGE
+const STORE='dj_portfolio_v1';
+function getWorks(){try{return JSON.parse(localStorage.getItem(STORE)||'{}');}catch{return {};}}
+function saveWorks(d){localStorage.setItem(STORE,JSON.stringify(d));}
+
+// MODAL
+let curSection='';
+const labels={photography:'The Lens',writing:'Writing & Poetry',design:'Creative Design',projects:'Projects & Apps',teaching:'Teaching Materials'};
+
+function openModal(sec){
+  curSection=sec;
+  document.getElementById('modal-title').textContent='Add to '+labels[sec];
+  document.getElementById('modal-section').value=sec;
+  document.getElementById('m-title').value='';
+  document.getElementById('m-desc').value='';
+  document.getElementById('m-link').value='';
+  document.getElementById('m-file').value='';
+  document.getElementById('m-preview').style.display='none';
+  document.getElementById('modal').classList.add('open');
+}
+function closeModal(){document.getElementById('modal').classList.remove('open');}
+function closeModalOutside(e){if(e.target===document.getElementById('modal'))closeModal();}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+
+function previewFile(input){
+  const f=input.files[0],prev=document.getElementById('m-preview');
+  if(f&&f.type.startsWith('image/')){
+    const r=new FileReader();
+    r.onload=e=>{prev.src=e.target.result;prev.style.display='block';};
+    r.readAsDataURL(f);
+  } else prev.style.display='none';
+}
+
+function saveWork(){
+  const title=document.getElementById('m-title').value.trim();
+  if(!title){document.getElementById('m-title').focus();return;}
+  const desc=document.getElementById('m-desc').value.trim();
+  const link=document.getElementById('m-link').value.trim();
+  const file=document.getElementById('m-file').files[0];
+  const sec=document.getElementById('modal-section').value;
+
+  function commit(img){
+    const w=getWorks();
+    if(!w[sec])w[sec]=[];
+    w[sec].unshift({id:Date.now().toString(),title,desc,link,image:img||null,date:new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})});
+    saveWorks(w);
+    closeModal();
+    renderGrid(sec);
+  }
+
+  if(file&&file.type.startsWith('image/')){
+    const r=new FileReader();
+    r.onload=e=>commit(e.target.result);
+    r.readAsDataURL(file);
+  } else commit(null);
+}
+
+// RENDER
+function renderGrid(sec){
+  const grid=document.getElementById('grid-'+sec);
+  if(!grid)return;
+  const items=(getWorks()[sec]||[]);
+  if(!items.length){
+    grid.innerHTML='<div class="empty-state"><p>Nothing here yet</p><span>Upload your first piece of work using the button above</span></div>';
+    return;
+  }
+  grid.innerHTML=items.map(w=>{
+    const thumb=w.image
+      ?`<img class="card-preview" src="${w.image}" alt="${esc(w.title)}" loading="lazy">`
+      :`<div class="card-preview-placeholder"><span style="font-size:1.8rem;opacity:.3">◻</span><span>${w.link?'Linked work':'No image'}</span></div>`;
+    const linkEl=w.link?`<a href="${esc(w.link)}" target="_blank" rel="noopener" style="font-size:.65rem;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);text-decoration:none;border-bottom:1px solid rgba(196,154,60,.3);padding-bottom:1px;">View ↗</a>`:'';
+    return`<div class="work-card">${thumb}<div class="card-body"><div class="card-title">${esc(w.title)}</div>${w.desc?`<div class="card-desc">${esc(w.desc)}</div>`:''}<div class="card-meta"><span class="card-date">${w.date}</span><div style="display:flex;align-items:center;gap:.75rem;">${linkEl}<button class="card-del" onclick="deleteWork('${sec}','${w.id}')">Remove</button></div></div></div></div>`;
+  }).join('');
+}
+
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+function deleteWork(sec,id){
+  const w=getWorks();
+  if(!w[sec])return;
+  if(!confirm('Remove this piece?'))return;
+  w[sec]=w[sec].filter(x=>x.id!==id);
+  saveWorks(w);
+  renderGrid(sec);
+}
+
+// CONTACT
+function handleContact(e){
+  e.preventDefault();
+  document.getElementById('contact-success').style.display='block';
+  e.target.reset();
+  setTimeout(()=>document.getElementById('contact-success').style.display='none',5000);
+}
+</script>
+</body>
+</html>
